@@ -309,18 +309,24 @@ function show(k){
 // クラッカー：左右の下から2回ずつ鳴らし、紙吹雪と紙テープを飛ばす
 let party=0;
 function cracker(k){
-  cancelAnimationFrame(party);const cv=$('pop'),g=cv.getContext('2d'),W=innerWidth,H=innerHeight,q=Math.min(2,devicePixelRatio||1);
-  cv.width=W*q;cv.height=H*q;if(calm.matches)return;
+  cancelAnimationFrame(party);const cv=$('pop'),g=cv.getContext('2d'),q=Math.min(2,devicePixelRatio||1);let W=0,H=0,S=0,G=0,guns=[];
+  if(calm.matches){cv.width=cv.height=1;return}
   const colors=[['#ffd98a','#8fa8ff','#ffffff','#f08ac0','#7fd6e8'],['#e2311d','#ffb31a','#ffffff','#3f9a4d','#ff8fa3']][k];
-  const S=Math.max(64,Math.min(120,W*.17)),G=H*.95,rnd=(a,b)=>a+Math.random()*(b-a),bits=[],shots=[.12,.75];let fired=0,t0=0,was=0;
-  const guns=[{x:S*.42,y:H-S*.35,a:-Math.PI/2+Math.atan2(W*.5,H)*.8},{x:W-S*.42,y:H-S*.35,a:-Math.PI/2-Math.atan2(W*.5,H)*.8}];
+  const rnd=(a,b)=>a+Math.random()*(b-a),bits=[],shots=[.35,1];let fired=0,t0=0,was=0;
+  // 入力後にキーボードが閉じると画面の高さが変わる。描く面を合わせ直さないと絵が伸び縮みする
+  const fitTo=()=>{
+    const w=cv.clientWidth,h=cv.clientHeight;if(w===W&&h===H)return;
+    if(H)for(const b of bits){b.x+=(w-W)/2;b.y+=h-H;b.tail?.forEach(p=>{p[0]+=(w-W)/2;p[1]+=h-H})}
+    W=w;H=h;cv.width=Math.round(W*q);cv.height=Math.round(H*q);S=Math.max(88,Math.min(124,W*.17));G=H*.95;
+    const a=Math.atan2(W*.5,H)*.8+.1;guns=[{x:S*.42,y:H-S*.42,a:-Math.PI/2+a},{x:W-S*.42,y:H-S*.42,a:-Math.PI/2-a}];
+  };
   const fire=n=>guns.forEach(u=>{
     const mx=u.x+Math.cos(u.a)*S*.8,my=u.y+Math.sin(u.a)*S*.8,V=Math.sqrt(2*G*H)*1.12;
     for(let i=0;i<(W<600?46:75);i++){const a=u.a+rnd(-.42,.42),v=V*rnd(.45,1.05);bits.push({x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:rnd(6,11),h:rnd(8,15),r:rnd(0,6),vr:rnd(-7,7),f:rnd(0,6),vf:rnd(5,12),c:colors[i%5],round:i%6===0})}
     for(let i=0;i<5;i++){const a=u.a+(i-2)*.17+rnd(-.05,.05),v=V*rnd(.75,1);bits.push({x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:colors[(i+n)%5],tail:[[mx,my]],f:rnd(0,6)})}
   });
   const gun=(u,t)=>{
-    const last=shots.filter(x=>x<=t).pop(),e=last===undefined?1:t-last,kick=e<.3?Math.sin(e/.3*Math.PI)*S*.16:0,into=Math.min(1,t/.12),out=Math.max(0,(t-1.7)/.35);
+    const last=shots.filter(x=>x<=t).pop(),e=last===undefined?1:t-last,kick=e<.3?Math.sin(e/.3*Math.PI)*S*.16:0,into=Math.min(1,t/.12),out=Math.max(0,(t-2)/.35);
     if(out>=1)return;
     g.save();g.translate(u.x,u.y+S*1.6*(1-into+out*out));g.rotate(u.a);g.translate(-kick,0);
     g.fillStyle=k?'#e2311d':'#3f55c8';g.beginPath();g.moveTo(-S*.42,0);g.lineTo(S*.72,-S*.33);g.lineTo(S*.72,S*.33);g.fill();
@@ -332,6 +338,7 @@ function cracker(k){
   };
   const step=now=>{
     if(!t0)t0=was=now;const t=(now-t0)/1000,dt=Math.min(.033,(now-was)/1000);was=now;
+    fitTo();
     if(fired<shots.length&&t>=shots[fired])fire(fired++);
     g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,W,H);
     for(let i=bits.length;i--;){
@@ -347,7 +354,7 @@ function cracker(k){
       }
     }
     guns.forEach(u=>gun(u,t));
-    if((bits.length||t<2.1)&&t<9&&$('win').classList.contains('on'))party=requestAnimationFrame(step);else g.clearRect(0,0,W,H);
+    if((bits.length||t<2.4)&&t<9&&$('win').classList.contains('on'))party=requestAnimationFrame(step);else g.clearRect(0,0,W,H);
   };
   party=requestAnimationFrame(step);
 }
