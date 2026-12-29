@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>謎解き年賀状 2026年版</title>
+<meta name="description" content="回して裏返して遊べる、謎解き年賀状です。">
+<meta property="og:title" content="謎解き年賀状">
+<meta property="og:description" content="回して裏返して遊べる、謎解き年賀状です。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#b9321f;--deep:#8f2213;--ink:#1a1a1a;--red:#d5402b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:500 16px/1.5 'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;font-weight:700;min-height:48px;padding:0 24px;border-radius:24px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+button.main{background:#fff;color:var(--deep)}
+button:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center;padding:20px 16px 0}
+h1{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.2;font-weight:700}
+header p{margin:4px 0 0}
+#stage{flex:1;min-height:0;position:relative;z-index:2;perspective:1800px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}
+#shadow,#card{pointer-events:none}
+#shadow{position:absolute;left:50%;top:50%;background:var(--deep);border-radius:12px;filter:blur(18px);opacity:.75}
+#card{position:absolute;left:50%;top:50%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;background:#fff;border-radius:.8%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#back{transform:rotateY(180deg)}
+#front svg{display:block;width:100%;height:100%}
+#back img{position:absolute;left:50%;top:50%;height:auto;transform:translate(-50%,-50%) rotate(90deg);-webkit-user-drag:none;pointer-events:none}
+.seal{opacity:0;transform:scale(.3) rotate(-14deg);transition:opacity .25s,transform .55s cubic-bezier(.3,1.7,.5,1)}
+.seal.on{opacity:1;transform:none}
+#front #pen{position:absolute;width:10%;height:auto;aspect-ratio:1}
+.shade{position:absolute;inset:0;background:#3a0d05;opacity:0;pointer-events:none}
+footer{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:center;padding:4px 16px max(16px,env(safe-area-inset-bottom))}
+nav{display:flex;gap:10px;justify-content:center}
+form{display:flex;gap:10px;align-items:center}
+form label{font-weight:700;white-space:nowrap}
+input{font:inherit;font-weight:700;width:180px;flex:1;min-height:48px;padding:0 16px;border:2px solid #fff;border-radius:24px;background:#fff;color:var(--ink)}
+input::placeholder{color:#6b6b6b;font-weight:500}
+input:focus-visible{outline:3px solid #ffd166;outline-offset:3px}
+#note{flex-basis:100%;margin:0;min-height:1.5em;text-align:center;font-weight:700}
+#win{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:20px;background:#5a1509d9}
+#win.on{display:flex}
+#pop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#win div{width:min(560px,100%);max-height:100%;overflow:hidden auto;border-radius:20px;padding-bottom:24px;text-align:center;background:#eef2fb;color:#1d2552}
+#win.y27 div{background:#fff6dd;color:#c22a17}
+.scene{display:none;width:100%;height:auto}
+.y26 .s26,.y27 .s27{display:block}
+#next{margin:0 auto 20px;padding:0 16px;max-width:460px;font-size:17px;line-height:1.7;color:#1a1a1a;user-select:text;-webkit-user-select:text}
+#next span,#next strong{display:inline-block}
+#next strong{font-size:1.25em;color:#1d2552}
+.y27 #next strong{color:#c22a17}
+#win h2{margin:0 0 6px;font-size:clamp(38px,9vw,54px);line-height:1.2}
+#win button{background:#1d2552;border-color:#1d2552;color:#fff}
+#win.y27 button{background:#c22a17;border-color:#c22a17}
+.bell{transform-origin:320px 78px}
+@media(prefers-reduced-motion:no-preference){#win.on div{animation:pop .35s ease-out}@keyframes pop{from{transform:scale(.92)}}
+.on .bell{animation:sway 2.4s .35s ease-in-out infinite}@keyframes sway{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+.on .log{animation:hit 2.4s .35s ease-in-out infinite}@keyframes hit{20%{transform:translateX(14px)}50%{transform:translateX(-8px)}}
+.on .snow{animation:fall 5s linear infinite}@keyframes fall{from{transform:translateY(-26px)}to{transform:translateY(26px)}}
+.on .sun{animation:rise 1.4s ease-out}@keyframes rise{from{transform:translateY(120px)}}}
+#big{position:fixed;inset:0;z-index:5;background:#fff;color:var(--ink);display:none;flex-direction:column}
+#big.on{display:flex}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid #ddd}
+#bar button{color:var(--ink);border-color:var(--ink);padding:0 18px}
+#bar div{display:flex;gap:8px}
+#pane{flex:1;min-height:0;overflow:auto}
+#pane img{display:block;margin:0 auto;max-width:none}
+</style>
+<header>
+<h1>謎解き年賀状</h1>
+<p>ドラッグで回転、タップで裏返し</p>
+</header>
+<main id="stage" aria-label="回して見られる年賀はがき">
+<div id="shadow"></div>
+<div id="card">
+<div class="face" id="front">
+<svg id="omote" viewBox="0 0 1000 1480" role="img" aria-label="年賀はがきの表面。郵便番号の枠に筆ペンでANS_ER、差出人の枠にhiroと書かれ、中央は白紙">
+<g fill="none" stroke="#d5402b">
+<g stroke-width="6"><rect x="443" y="120" width="57" height="80"></rect><rect x="513" y="120" width="57" height="80"></rect><rect x="583" y="120" width="57" height="80"></rect></g>
+<path d="M640 160H659" stroke-width="4"></path>
+<g stroke-width="3.5"><rect x="659" y="120" width="57" height="80"></rect><rect x="727" y="120" width="57" height="80"></rect><rect x="795" y="120" width="57" height="80"></rect><rect x="863" y="120" width="57" height="80"></rect></g>
+<g stroke-width="2.5"><rect x="60" y="1300" width="40" height="55"></rect><rect x="104" y="1300" width="40" height="55"></rect><rect x="148" y="1300" width="40" height="55"></rect><path d="M188 1327H198"></path><rect x="198" y="1300" width="40" height="55"></rect><rect x="242" y="1300" width="40" height="55"></rect><rect x="286" y="1300" width="40" height="55"></rect><rect x="330" y="1300" width="40" height="55"></rect></g>
+</g>
+<g fill="#d5402b" font-family="'Zen Kaku Gothic New','Hiragino Sans','Yu Gothic',sans-serif" text-anchor="middle">
+<text x="187" y="392" font-size="58" font-weight="700" letter-spacing="14">年賀</text>
+<text x="509" y="66" font-size="26" font-weight="500" letter-spacing="18">郵便はがき</text>
+</g>
+<path fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1" d="M489.5 162.3Q489.3 162.7 488.8 162.8Q488.4 163 488 163.2Q487.6 163.5 487.1 163.9Q486.7 164.3 486.3 164.5Q487.5 169 488.1 172.3Q488.8 175.6 489 177.2Q489.1 178.9 489.2 180.8Q489.3 182.8 489.3 184.5Q489.3 185.7 489.2 186.5Q489 187.3 488.8 188Q487.8 186.8 487.2 185.4Q486.6 184 485.9 182.6Q484.5 178.4 483.2 173.8Q482 169.1 480.7 164.4Q478.4 164.3 475.8 164.3Q473.1 164.3 470.5 164.3Q467.9 164.3 465.5 164.3Q463.2 164.4 461.5 164.4Q461.3 164.9 461.1 165.6Q460.6 166.7 460.3 167.9Q460 169.2 459.7 170.7Q459.5 172.1 459.1 173.7Q458.8 175.2 458.3 176.8Q459.4 176.8 460.4 176.1Q461.5 175.4 462.5 175.4Q461.8 176.1 461.2 177Q460.7 178 460.3 179.4Q460.2 179.8 459.8 180.3Q459.4 180.8 459.2 181Q459.1 181.3 458.9 181.7Q458.7 182.1 458.5 182.2Q457.9 182.6 457.5 182.6Q457.1 182.6 456.9 182.4Q456.3 181.4 456.1 180.3Q455.9 179.2 455.7 178Q455.7 175.7 456.3 172.2Q456.8 168.6 457.7 164.6Q457.1 164.4 456.4 164Q455.8 163.5 455.3 163.4Q454.4 163 453.8 162.9Q453.2 162.9 452.6 162.3L457.6 161Q458 161 458.7 160.8Q459.6 157 460.6 153.4Q461.6 149.9 462.5 147.4Q463.2 145.5 464.1 143Q465.1 140.6 466.4 138.3Q467.6 136 469.2 134.4Q470.8 132.7 472.7 132.3Q473.3 132.2 473.9 132.1Q474.5 132 475.1 132Q475.8 132 476.1 132.6Q476.4 133.2 477.1 134.1Q477.5 134.9 477.9 135.4Q478.3 136 478.7 137.6Q480.6 143.6 482.4 149.7Q484.1 155.7 485.4 161.1L490.4 162.1ZM472.7 135.9Q471.3 137.8 470.1 140Q468.9 142.3 467.6 145.2Q466.4 148.1 465.2 151.9Q463.9 155.6 462.6 160.3Q466.9 159.8 471.2 159.8Q475.5 159.7 479.7 160.1Q477.9 153.4 476.3 147.1Q474.6 140.8 472.7 135.9ZM563.1 132Q563.2 133.1 563 134.9Q562.8 136.6 562.5 138.1Q562.3 139.2 562.7 140.7Q563 142.2 563.1 143.2Q562.4 145.3 561.8 148.3Q561.1 151.3 560.6 154.7Q560 158 559.5 161.3Q559 164.6 558.9 167.2Q559.6 169.3 560.2 170.8Q560.8 172.2 561.2 173.5Q561.7 174.7 561.9 176.1Q562.1 177.6 562.1 179.7Q561.3 180.4 561.2 180.6Q561 180.8 560.2 181.3Q559.6 181.9 559 181.5Q558.4 181.2 557.7 181.2Q556.7 181.2 556.7 181Q556.7 180.8 556.2 180.2Q554.4 178.4 553.3 176.6Q552.1 174.8 551.1 173Q550.1 171.2 549.3 169.3Q548.5 167.5 547.4 165.6Q546.1 163.2 544.2 159.9Q542.2 156.7 539.9 153.6Q537.6 150.6 534.9 148.1Q532.2 145.7 529.5 145.1Q527 153.6 526.6 161.7Q526.2 169.8 527.6 176.8Q527.7 177.8 527.6 178.1Q527.5 178.4 527.3 179.2Q527.1 180.1 526.8 181.4Q526.5 182.6 526.2 183.2Q526.3 184.7 526.3 186Q526.3 187.3 525.8 188Q522.2 182.4 521 175.6Q519.7 168.9 519.9 161.9Q520.1 154.8 521.3 148.1Q522.5 141.3 523.9 135.7Q523.9 135.3 524.2 135.1Q524.4 134.9 524.7 134.6Q524.9 134.4 525 134.3Q525.2 134.1 525.5 134Q526.1 133.9 526.5 133.7Q527 133.5 527.5 133.5Q528.2 133.5 528.4 134.3Q528.6 135.1 528.8 135.5Q529.2 136.1 529.4 137.8Q529.6 139.5 529.5 140Q534.3 140.7 538 143.5Q541.7 146.3 544.5 149.9Q547.3 153.5 549.4 157.3Q551.5 161.1 553 163.8Q553.1 161.4 553.6 157.9Q554.1 154.4 554.7 150.8Q555.3 147.2 555.9 143.9Q556.5 140.7 556.8 138.8Q557.2 137.3 557.8 136.3Q558.5 135.3 559.3 134.5Q559.7 134.1 560.2 133.3Q560.7 132.5 561.4 132.3Q562 132.1 562.3 132.1Q562.5 132.1 563.1 132ZM627.5 138.5Q627.3 138.9 627.5 139.2Q627.7 139.4 627.5 139.6Q627.2 139.8 626.3 139.9Q625.5 139.9 625 140Q624.2 140.2 623.5 140.2Q622.7 140.1 621.9 139.6Q620.6 138.9 618.7 138.4Q616.8 137.8 614.7 137.8Q611.9 137.8 608.7 138.4Q605.6 138.9 602.8 140Q599.9 141 597.7 142.5Q595.5 144 594.5 145.8Q593.9 147.2 594 148.8Q594.1 150.4 594.7 151.8Q595.4 153.2 596.3 154.3Q597.2 155.4 598.1 155.9Q600.8 157.3 604.1 157.7Q607.3 158.1 610.8 158.2Q614.3 158.3 617.8 158.6Q621.2 158.8 624.1 159.6Q625.6 160.2 627 160.5Q628.3 160.8 629.4 161.4Q630.5 162 631.4 163Q632.3 164 633 166Q633.9 170.1 632.5 174Q631.1 177.9 627.9 181Q624.7 184.1 620.6 185.9Q617.4 187.3 614 187.8Q610.6 188.3 607.4 187.6Q604.2 187 601.6 185.2Q598.9 183.3 597.3 180.1Q596.4 178 596.4 175.1Q596.2 174.8 596.4 174.5Q596.6 173.7 597.8 173.7Q598.2 173.5 598.9 174Q599.6 174.5 599.9 174.6Q600.8 174.7 601.6 175.7Q602.4 176.8 603.1 177.4Q605.8 180.2 609.2 180.8Q612.6 181.4 615.8 180.8Q619 180.2 621.7 178.9Q624.4 177.6 625.6 176.5Q626.4 175.9 627.3 175Q628.2 174.1 629.1 172.9Q630 171.8 630.5 170.5Q631.1 169.2 631.1 167.8Q630.8 166.5 629.4 165.8Q628 165.1 625.9 164.7Q622.1 164 618.4 164Q614.8 163.9 611.2 164Q607.7 164.2 604.2 164.2Q600.8 164.2 597.5 163.4Q596.6 163.2 595.7 162.7Q594.7 162.2 593.9 161.7Q593 161.1 592.6 160.3Q592.2 159.4 591.6 158.4Q591.1 157.5 590.6 156.5Q590.1 155.4 589.9 154.2Q589.4 150.8 589.9 147.1Q590.5 143.5 592.7 140.3Q594.4 137.8 597.4 135.9Q600.3 134 604.1 133Q607.8 131.9 612 132Q616.2 132.1 620.6 133.3Q621.1 133.6 621.9 133.9Q622.6 134.3 623.2 134.5Q624.7 135.3 625.9 136.4Q627 137.4 627.5 138.5ZM706.6 181.5Q706.8 182 707.7 182.3Q708.6 182.6 708.5 182.9Q708.4 183.4 708.2 183.3Q707.9 183.3 707.5 183.5Q706.6 184 705.8 184.1Q705 184.2 703.8 184.3Q702.1 184.3 699.1 184.7Q696.2 185.1 692.7 185.6Q689.2 186.1 685.4 186.5Q681.6 186.9 678.1 187.1Q674.6 187.2 671.7 186.9Q668.8 186.6 667 185.5Q666.4 184.9 666.5 184.5Q666.7 184.2 667 184.1Q667.4 183.2 668.2 183.3Q669 183.4 669.7 183.3Q670.6 183.1 671.3 182.9Q672 182.7 672.6 182.7Q674 182.4 676.6 182Q679.1 181.7 682.4 181.5Q685.6 181.2 689.1 181Q692.6 180.9 695.9 180.9Q699.3 180.9 702.1 181Q704.9 181.2 706.6 181.5ZM769.4 156.2Q770.4 156.4 770.9 156.6Q771.3 156.8 771.4 157.4L769.7 160.2Q769.1 160.8 768.2 161.1Q767.2 161.5 766.4 161.7Q764.1 162 761.3 162.1Q758.5 162.2 755.5 162.4Q752.5 162.6 749.5 162.7Q746.4 162.8 743.7 162.9Q743.7 167.9 743.8 172.1Q743.8 176.3 744 178.9Q746.5 178.5 749.8 177.4Q753.1 176.3 756.9 174.9Q760.7 173.5 764.8 171.9Q768.9 170.2 772.8 168.5Q774.2 167.9 775.5 167.4Q776.7 167 778 166.6Q778 167 777.9 167.2Q777.8 167.4 777.6 167.6Q777.3 168.6 776.7 169.3Q776.1 169.9 775.5 170.3Q775 170.8 774.6 171.2Q774.1 171.6 773.8 172.6Q773.4 173.5 772.3 174.3Q765.8 179.1 759.2 182.1Q752.6 185.2 745.2 187.7Q743.5 188.2 742.5 187.8Q741.5 187.4 740.8 185.7Q740.6 184.7 740.3 184.1Q740 183.5 738.9 182.6Q738.4 182.1 738.4 181Q738.4 179.9 738.3 178.6Q738.1 175.8 738 171.7Q738 167.6 738.1 163H735.5Q734.6 162.9 734.2 162.7Q733.8 162.6 733 161.6Q733 160.8 733.4 160.6Q733.7 160.3 734 159.9Q734.3 159.4 734.6 158.8Q734.8 158.2 735.3 158Q735.8 157.8 736.6 157.7Q737.3 157.6 738.3 157.4Q738.5 153 738.7 148.7Q738.8 144.3 739 140.5H737.6Q736.4 140.5 736 140.2Q735.5 139.9 735.3 139.6Q735.1 139.4 735 139.1Q734.9 138.8 734.4 138.6Q733.6 138.5 733.6 138.3Q733.6 138.1 733.2 137.8Q732.8 137.5 733.6 137Q734.3 136.5 735.1 135.1Q735.8 134.3 736 133.8Q736.1 133.3 737.2 132.8Q738.2 132.2 741 132Q743.8 131.9 747.3 132.1Q750.8 132.3 754.5 132.7Q758.1 133.1 760.7 133.7Q762.3 134.2 763.6 134.8Q764.9 135.5 766.1 136.5Q766.1 136.9 765.7 136.9Q765.2 137 765 137.2Q764.6 137.6 764.2 137.8Q763.8 137.9 763.5 138.2Q763.1 138.4 762.7 138.5Q761.1 139.1 759.4 139.5Q757.6 139.9 755.5 140.2Q753.3 140.4 750.5 140.5Q747.6 140.5 743.9 140.5Q743.8 143.9 743.8 148.1Q743.7 152.2 743.7 156.6Q748.5 156 754.4 155.6Q760.2 155.1 765.3 155Q766.4 155 767.4 155.6Q768.4 156.2 769.4 156.2ZM833.4 138Q833.4 142.9 832.3 147.1Q831.7 149.3 830.7 151.4Q829.8 153.5 828.6 155.4Q827.5 157.4 826.2 159.2Q825 160.9 824 162.4Q826.4 163.4 829.3 164.6Q832.2 165.8 835 167.4Q837.9 169 840.5 171Q843.2 172.9 845.1 175.4Q845.6 176.1 845.8 176.7Q846 177.4 846 178.3Q846 179.2 846 179.4Q846 179.6 845.7 180.3Q845.5 180.9 845.4 181.5Q845.4 182.2 845.1 182.5Q844.7 182.7 844.3 182.2Q839.7 178 833.6 174.6Q827.4 171.2 821.3 168.8Q820.6 168.8 820.1 169.1Q819.5 169.4 818.7 169.9Q818.1 170.2 817 170.7Q815.9 171.1 815.8 170.7Q815.8 168.9 816.6 167.4Q817.3 165.9 817.8 164.3Q818.5 162.4 818.7 161.8Q818.9 161.3 819.3 160.6Q819.6 160 820 159.2Q820.5 158.3 821.3 157.1Q823.3 154.4 824.7 151.9Q826.1 149.5 827 147.2Q827.9 144.9 828.6 142.6Q829.2 140.3 829.9 138.1Q824.7 138.3 820.5 139.3Q816.4 140.2 812 141.8Q812.5 146.1 812.7 151.5Q813 156.9 813.2 162.5Q813.4 168.2 813.6 173.8Q813.8 179.4 814.5 184.2Q814.9 185.7 814.7 187Q814.6 187.3 814.6 187.5Q814.6 187.8 814.5 188Q811.5 177.8 810.1 166Q808.8 154.1 810.3 142.4Q809.7 142.5 808.7 142.8Q807.8 143.2 806.7 143.6Q805.6 144.1 804.6 144.5Q803.6 145 802.9 145.2L801.1 145.5Q800.9 144.5 801.2 144Q801.6 143.5 801.7 142.7Q802.3 140 804 138.6Q804.8 138.1 805.2 137.3Q805.7 136.5 806.4 136Q808.5 134.8 811.2 133.9Q813.9 133 816.8 132.5Q819.6 131.9 822.4 132Q825.2 132.1 827.8 132.9Q828.6 133.1 829.3 133.7Q830 134.3 830.7 134.8L832 135.9Q833.7 136.3 833.4 138Z"></path>
+<path fill="#1a1a1a" stroke="#1a1a1a" stroke-width="1" d="M74.52 1332.72Q76.13 1330.34 78.37 1328.9Q80.61 1327.47 83.56 1327.68Q83.98 1327.75 84.47 1327.99Q84.96 1328.24 85.38 1328.45Q86.43 1329.01 87.34 1330.09Q88.25 1331.18 88.98 1332.54Q89.72 1333.91 90.21 1335.38Q90.7 1336.85 90.91 1338.11Q91.05 1338.88 91.12 1340.07Q91.19 1341.26 91.19 1342.24Q91.05 1342.24 91.05 1342.31Q91.05 1342.38 90.91 1342.31Q90.35 1342.03 90 1341.54Q89.86 1341.4 89.58 1341.22Q89.3 1341.05 89.23 1340.77Q89.09 1340.07 88.91 1338.91Q88.74 1337.76 88.32 1336.43Q87.9 1335.1 87.27 1333.8Q86.64 1332.51 85.73 1331.53Q85.38 1331.18 85.13 1331Q84.89 1330.83 84.54 1330.62Q84.19 1330.34 83.49 1330.23Q82.79 1330.13 82.3 1330.27Q81.11 1330.62 79.77 1331.6Q78.44 1332.58 77.46 1334.01Q76.48 1335.45 76.06 1337.34Q75.64 1339.23 76.41 1341.4Q76.62 1342.03 76.69 1342.41Q76.76 1342.8 76.73 1343.15Q76.69 1343.5 76.48 1343.92Q76.27 1344.34 75.92 1345.04Q75.36 1345.88 74.63 1346.23Q73.89 1346.58 73.33 1347Q71.3 1341.19 70.22 1335.38Q69.13 1329.57 68.89 1324.38Q68.64 1319.2 69.2 1314.9Q69.76 1310.59 70.95 1307.72Q71.16 1306.88 71.86 1307.02Q72.21 1307.09 72.42 1307.3Q72.63 1307.51 72.98 1307.86Q73.26 1308.21 73.47 1308.46Q73.68 1308.7 73.75 1309.12Q73.82 1309.47 74.1 1309.47Q74.38 1309.47 74.31 1309.82Q73.68 1313.67 73.47 1316.96Q73.26 1320.25 73.37 1323.05Q73.47 1325.85 73.82 1328.24Q74.17 1330.62 74.52 1332.72ZM128.66 1323.19Q129.22 1323.75 129.12 1324.1Q129.01 1324.45 128.66 1324.38Q127.75 1324.38 126.67 1324.56Q125.58 1324.73 124.36 1324.84Q123.13 1324.94 121.8 1324.87Q120.47 1324.8 119.14 1324.38Q118.58 1323.82 119.17 1323.37Q119.77 1322.91 120.12 1322Q120.33 1321.37 120.71 1321.13Q121.1 1320.88 121.52 1320.81Q122.29 1320.81 123.44 1321.13Q124.6 1321.44 125.37 1321.51Q126.56 1321.65 127.33 1321.9Q128.1 1322.14 128.66 1323.19ZM127.19 1332.72Q127.61 1334.33 127.86 1335.66Q128.1 1336.99 128.21 1338.21Q128.31 1339.44 128.35 1340.7Q128.38 1341.96 128.38 1343.43Q128.38 1343.71 128.07 1344.02Q127.75 1344.34 127.61 1344.69Q127.33 1345.32 127.16 1345.46Q126.98 1345.6 126.56 1345.81Q125.58 1346.23 124.81 1347Q123.9 1345.67 123.58 1343.92Q123.27 1342.17 123.16 1340.28Q123.06 1338.39 122.95 1336.46Q122.85 1334.54 122.43 1332.72Q122.22 1331.74 122.57 1331.39Q122.92 1331.04 123.34 1330.9Q123.83 1330.76 124.43 1331.11Q125.02 1331.46 125.58 1331.81Q126.07 1332.09 126.53 1332.12Q126.98 1332.16 127.19 1332.72ZM179.23 1323.61Q179.23 1324.24 179.44 1325.19Q179.65 1326.13 179.3 1326.69Q179.16 1326.83 179.16 1327.22Q179.16 1327.61 178.95 1327.75L178.04 1327.19Q176.92 1326.62 175.55 1326.69Q174.19 1326.76 172.78 1327.33Q171.8 1327.75 170.86 1328.48Q169.91 1329.22 169.07 1330.13Q168.23 1331.04 167.53 1332.02Q166.83 1333 166.34 1333.91Q165.22 1335.94 165.26 1338.81Q165.29 1341.68 167.32 1346.23Q167.32 1346.72 166.62 1347.42Q166.48 1347.56 166.27 1347.84Q166.06 1348.12 165.92 1348.26Q165.36 1348.75 165.26 1349.1Q165.15 1349.45 164.8 1349.59Q164.24 1349.8 163.75 1348.61Q162.56 1346.51 161.48 1343.46Q160.39 1340.42 159.45 1337.2Q158.5 1333.98 157.77 1331Q157.03 1328.03 156.61 1325.99Q156.4 1325.43 156.54 1324.91Q156.68 1324.38 156.96 1324.03Q157.17 1323.75 157.49 1323.89Q157.8 1324.03 158.01 1324.03Q158.92 1324.03 159.13 1324.38Q159.34 1324.73 159.83 1325.29Q160.81 1326.41 161.37 1328.31Q161.93 1330.2 162.77 1332.79Q163.89 1330.9 165.68 1329.15Q167.46 1327.4 169.56 1325.96Q171.66 1324.52 173.91 1323.61Q176.15 1322.7 178.25 1322.49Q178.67 1322.42 178.98 1322.74Q179.3 1323.05 179.23 1323.61ZM219.31 1325.99 218.12 1327.19Q218.68 1327.12 219.83 1326.87Q220.99 1326.62 222.11 1326.62Q222.95 1326.76 223.51 1327.19Q224.07 1327.61 224.21 1328.8Q224.49 1330.48 225.08 1332.19Q225.68 1333.91 225.99 1335.59Q226.31 1337.27 225.96 1338.77Q225.61 1340.28 224.07 1341.47Q222.46 1343.92 220.53 1345.56Q218.61 1347.21 216.51 1347.49Q215.11 1347.7 213.43 1347.11Q211.75 1346.51 210.98 1345.04Q210.77 1345.18 210.63 1345.07Q210.49 1344.97 210.35 1344.83Q210.21 1344.69 210.1 1344.76Q210 1344.83 209.93 1344.69Q209.86 1344.48 209.86 1344.13V1343.99V1343.85Q209.93 1341.4 210.31 1338.91Q210.7 1336.43 211.5 1334.08Q212.31 1331.74 213.6 1329.67Q214.9 1327.61 216.93 1325.99Q217.63 1325.57 218.47 1325.71Q218.61 1325.71 218.82 1325.71Q219.03 1325.71 219.31 1325.99ZM216.93 1330.76Q216.51 1330.69 216.44 1330.48Q216.37 1330.27 216.47 1329.95Q216.58 1329.64 216.75 1329.22Q216.93 1328.8 216.93 1328.38Q215.46 1329.71 214.65 1331.6Q213.85 1333.49 213.5 1335.48Q213.15 1337.48 213.18 1339.37Q213.22 1341.26 213.36 1342.66Q213.5 1343.85 213.85 1344.58Q214.2 1345.32 214.9 1345.46Q215.67 1345.67 216.93 1345.04Q218.75 1344.13 219.87 1342.52Q220.99 1340.91 221.69 1339.09Q221.97 1338.11 222.14 1336.74Q222.32 1335.38 222.04 1334.19Q221.69 1332.58 220.25 1331.84Q218.82 1331.11 216.93 1330.76Z"></path>
+<!--飾り-->
+<g id="seals">
+<g transform="translate(208 512) rotate(-6)"><image class="seal" href="taka.webp" x="-102" y="-94" width="205" height="188"></image></g>
+<g transform="translate(235 800) rotate(6)"><image class="seal" href="ogino.webp" x="-95" y="-91" width="190" height="183"></image></g>
+<g transform="translate(195 1105) rotate(-6)"><image class="seal" href="hiro.webp" x="-92" y="-96" width="185" height="192"></image></g>
+<g transform="translate(800 385) rotate(6)"><image class="seal" href="tsu.webp" x="-86" y="-102" width="172" height="205"></image></g>
+<g transform="translate(765 690) rotate(-6)"><image class="seal" href="mayu.webp" x="-100" y="-88" width="200" height="176"></image></g>
+<g transform="translate(815 990) rotate(5)"><image class="seal" href="hiyori.webp" x="-108" y="-98" width="215" height="197"></image></g>
+<g transform="translate(775 1290) rotate(-4)"><image class="seal" href="hiroki.webp" x="-110" y="-99" width="220" height="197"></image></g>
+</g>
+<g id="words" fill="#1a1a1a"></g>
+<!--/飾り-->
+<image href="kitte.png" x="80" y="80" width="200" height="240"></image>
+</svg>
+<svg id="pen" aria-hidden="true"></svg>
+<div class="shade"></div>
+</div>
+<div class="face" id="back"><img src="ura.png" alt="年賀はがきの裏面。A、B、C、まとめの4つの謎" draggable="false"><div class="shade"></div></div>
+</div>
+</main>
+<footer>
+<form id="quiz" autocomplete="off">
+<label for="answer">まとめの答え</label>
+<input id="answer" type="text" maxlength="30" enterkeyhint="done" autocapitalize="off" spellcheck="false" placeholder="ひらがなで入力">
+<button class="main">判定</button>
+</form>
+<nav>
+<button id="flip">裏返す</button>
+<button id="zoom">謎を大きく見る</button>
+</nav>
+<p id="note" role="status"></p>
+</footer>
+<section id="big" role="dialog" aria-modal="true" aria-label="謎の拡大表示">
+<div id="bar"><div><button id="minus" aria-label="縮小">−</button><button id="plus" aria-label="拡大">＋</button></div><button id="close">閉じる</button></div>
+<div id="pane" tabindex="0"><img src="ura.png" alt="A、B、C、まとめの4つの謎"></div>
+</section>
+<section id="win" role="dialog" aria-modal="true" aria-labelledby="hit" aria-describedby="next"><div>
+<svg class="scene s26" viewBox="0 0 640 360" role="img" aria-label="雪の夜の除夜の鐘">
+<rect width="640" height="345" fill="#1d2552"></rect>
+<circle cx="96" cy="84" r="46" fill="#ffe9a8"></circle><circle cx="116" cy="74" r="40" fill="#1d2552"></circle>
+<path d="M0 262Q120 196 250 250T480 236T640 262V345H0Z" fill="#2c3672"></path>
+<g fill="none" stroke="#ffd98a" stroke-width="4" stroke-linecap="round" class="ring"><path d="M232 148Q210 196 232 244"></path><path d="M204 132Q172 196 204 260"></path></g>
+<g fill="#5a3324"><rect x="150" y="60" width="18" height="260"></rect><rect x="472" y="60" width="18" height="260"></rect><rect x="122" y="58" width="396" height="18"></rect></g>
+<path d="M70 58Q170 44 214 0H426Q470 44 570 58Z" fill="#3b2a3f"></path><path d="M70 58Q170 44 214 0H232Q190 48 92 60ZM570 58Q470 44 426 0H408Q450 48 548 60Z" fill="#eef2fb"></path>
+<g class="bell"><path d="M306 78V98M334 78V98" stroke="#d9b45a" stroke-width="7"></path>
+<path d="M258 252C258 176 264 134 286 114Q320 88 354 114C376 134 382 176 382 252Z" fill="#6f8f6a"></path>
+<path d="M340 104Q350 108 354 114C376 134 382 176 382 252H352C356 180 354 130 340 104Z" fill="#567355"></path>
+<g fill="#cfe0b8"><circle cx="284" cy="140" r="4"></circle><circle cx="298" cy="140" r="4"></circle><circle cx="342" cy="140" r="4"></circle><circle cx="356" cy="140" r="4"></circle><circle cx="284" cy="154" r="4"></circle><circle cx="298" cy="154" r="4"></circle><circle cx="342" cy="154" r="4"></circle><circle cx="356" cy="154" r="4"></circle></g><path d="M263 176H377M259 226H381M320 112V252" stroke="#48624a" stroke-width="4"></path>
+<circle cx="320" cy="201" r="15" fill="#cfe0b8"></circle><circle cx="320" cy="201" r="7" fill="#48624a"></circle><rect x="250" y="250" width="140" height="15" rx="6" fill="#48624a"></rect></g>
+<g class="log"><path d="M420 76V194M462 76V194" stroke="#d9b45a" stroke-width="4"></path><rect x="398" y="190" width="104" height="22" rx="8" fill="#a8703f"></rect><ellipse cx="402" cy="201" rx="6" ry="11" fill="#d8a56c"></ellipse></g>
+<path d="M0 316Q90 286 190 308T400 306T640 300V360H0Z" fill="#eef2fb"></path>
+<g fill="#fff" class="snow"><circle cx="251" cy="8" r="3.5"></circle><circle cx="115" cy="21" r="5"></circle><circle cx="415" cy="34" r="3.5"></circle><circle cx="168" cy="47" r="2.5"></circle><circle cx="78" cy="60" r="2.5"></circle><circle cx="421" cy="73" r="5"></circle><circle cx="306" cy="86" r="2.5"></circle><circle cx="237" cy="99" r="5"></circle><circle cx="559" cy="112" r="3.5"></circle><circle cx="293" cy="125" r="2.5"></circle><circle cx="118" cy="138" r="3.5"></circle><circle cx="229" cy="151" r="2.5"></circle><circle cx="276" cy="164" r="3.5"></circle><circle cx="208" cy="177" r="2.5"></circle><circle cx="327" cy="190" r="3.5"></circle><circle cx="391" cy="203" r="2.5"></circle><circle cx="630" cy="216" r="3.5"></circle><circle cx="407" cy="229" r="5"></circle><circle cx="264" cy="242" r="2.5"></circle><circle cx="263" cy="255" r="3.5"></circle><circle cx="296" cy="268" r="2.5"></circle><circle cx="570" cy="281" r="3.5"></circle><circle cx="17" cy="294" r="3.5"></circle><circle cx="596" cy="307" r="5"></circle><circle cx="329" cy="320" r="5"></circle><circle cx="209" cy="333" r="3.5"></circle><circle cx="443" cy="346" r="5"></circle><circle cx="305" cy="359" r="3.5"></circle><circle cx="472" cy="372" r="2.5"></circle></g>
+</svg>
+<svg class="scene s27" viewBox="0 0 640 360" role="img" aria-label="富士山と初日の出、門松">
+<rect width="640" height="345" fill="#ffc766"></rect><svg width="640" height="345"><g fill="#ffe3a1"><path d="M320 214L919 375L935 296Z"></path><path d="M320 214L940 214L935 134Z"></path><path d="M320 214L919 53L893 -23Z"></path><path d="M320 214L857 -96L812 -163Z"></path><path d="M320 214L758 -225L698 -278Z"></path><path d="M320 214L630 -323L557 -359Z"></path><path d="M320 214L480 -385L401 -401Z"></path><path d="M320 214L319 -406L239 -401Z"></path><path d="M320 214L159 -385L82 -359Z"></path><path d="M320 214L9 -322L-58 -278Z"></path><path d="M320 214L-119 -224L-172 -163Z"></path><path d="M320 214L-218 -95L-253 -23Z"></path><path d="M320 214L-279 55L-295 134Z"></path><path d="M320 214L-300 215L-295 296Z"></path><path d="M320 214L-278 376L-252 452Z"></path></g></svg>
+<circle class="sun" cx="320" cy="150" r="92" fill="#e2311d"></circle>
+<path d="M77 345L250 196Q266 182 284 184H356Q374 182 390 196L563 345H77Z" fill="#2f62a8"></path>
+<path d="M356 184Q374 182 390 196L563 345H424Q398 256 356 184Z" fill="#244f8c"></path>
+<path d="M250 196Q266 182 284 184H356Q374 182 390 196L424 225L398 236L380 222L356 250L330 226L306 252L284 226L256 242L216 225Z" fill="#fff"></path>
+<g fill="#fff"><rect x="18" y="62" width="120" height="20" rx="10"></rect><rect x="44" y="79" width="120" height="20" rx="10"></rect><rect x="470" y="40" width="118" height="20" rx="10"></rect><rect x="496" y="57" width="118" height="20" rx="10"></rect><rect x="404" y="110" width="84" height="20" rx="10"></rect><rect x="422" y="127" width="84" height="20" rx="10"></rect><rect x="168" y="284" width="130" height="20" rx="10"></rect><rect x="197" y="301" width="130" height="20" rx="10"></rect><rect x="350" y="300" width="120" height="20" rx="10"></rect><rect x="376" y="317" width="120" height="20" rx="10"></rect></g>
+<path d="M0 338Q160 322 320 334T640 330V360H0Z" fill="#fff6dd"></path>
+<g><path d="M46 202L70 176V300H46Z" fill="#3f9a4d"></path><path d="M46 202L70 176V188L46 214Z" fill="#f3f7cf"></path><path d="M98 222L122 196V300H98Z" fill="#3f9a4d"></path><path d="M98 222L122 196V208L98 234Z" fill="#f3f7cf"></path><path d="M72 172L96 146V300H72Z" fill="#58b35f"></path><path d="M72 172L96 146V158L72 184Z" fill="#f3f7cf"></path><path d="M84 262L146 262M84 262L145 252M84 262L141 243M84 262L135 234M84 262L127 226M84 262L117 220M84 262L106 215M84 262L95 213M84 262L82 212M84 262L70 213M84 262L58 217M84 262L48 222M84 262L38 228M84 262L31 236M84 262L26 245M84 262L23 255M84 262L22 265" stroke="#1f6b3b" stroke-width="6" stroke-linecap="round"></path><rect x="38" y="258" width="92" height="82" rx="6" fill="#d9a55b"></rect><path d="M38 282H130M38 312H130" stroke="#fff" stroke-width="9"></path><path d="M38 290H130M38 320H130" stroke="#d5402b" stroke-width="6"></path><circle cx="64" cy="256" r="9" fill="#d5402b"></circle><circle cx="88" cy="260" r="9" fill="#d5402b"></circle><circle cx="110" cy="254" r="9" fill="#d5402b"></circle></g><g><path d="M518 202L542 176V300H518Z" fill="#3f9a4d"></path><path d="M518 202L542 176V188L518 214Z" fill="#f3f7cf"></path><path d="M570 222L594 196V300H570Z" fill="#3f9a4d"></path><path d="M570 222L594 196V208L570 234Z" fill="#f3f7cf"></path><path d="M544 172L568 146V300H544Z" fill="#58b35f"></path><path d="M544 172L568 146V158L544 184Z" fill="#f3f7cf"></path><path d="M556 262L618 262M556 262L617 252M556 262L613 243M556 262L607 234M556 262L599 226M556 262L589 220M556 262L578 215M556 262L567 213M556 262L554 212M556 262L542 213M556 262L530 217M556 262L520 222M556 262L510 228M556 262L503 236M556 262L498 245M556 262L495 255M556 262L494 265" stroke="#1f6b3b" stroke-width="6" stroke-linecap="round"></path><rect x="510" y="258" width="92" height="82" rx="6" fill="#d9a55b"></rect><path d="M510 282H602M510 312H602" stroke="#fff" stroke-width="9"></path><path d="M510 290H602M510 320H602" stroke="#d5402b" stroke-width="6"></path><circle cx="536" cy="256" r="9" fill="#d5402b"></circle><circle cx="560" cy="260" r="9" fill="#d5402b"></circle><circle cx="582" cy="254" r="9" fill="#d5402b"></circle></g>
+</svg>
+<h2 id="hit">正解！</h2><p id="next"></p><button id="ok">閉じる</button></div><canvas id="pop" aria-hidden="true"></canvas></section>
+<script src="moji.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),stage=$('stage'),card=$('card'),shadow=$('shadow'),shades=document.querySelectorAll('.shade');
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+let ry=calm.matches?0:-32,rx=calm.matches?0:10,vy=0,vx=0,goal=0,held=null,raf=0,last=0,L=0,kb=1,kf=1;
+const rad=Math.PI/180;
+// 表は縦、裏は横が正位置。裏返すあいだに面内で90度回し、大きさもつなぐ
+function draw(){
+  const c=Math.cos(ry*rad),t=(1-c)/2,k=kf+(kb-kf)*t,m=`rotateX(${rx}deg) rotateY(${ry}deg) scale(${k}) rotateZ(${90*t}deg)`;
+  card.style.transform=m;shadow.style.transform=`translateY(${L*.03}px) ${m}`;
+  shades.forEach(e=>e.style.opacity=(1-Math.abs(c))*.35);
+}
+function size(){
+  const w=stage.clientWidth,h=stage.clientHeight,r=100/148;
+  const back=Math.min(w*.93,h*.88/r,1100),front=Math.min(h*.9,w*.86/r,1100);
+  L=Math.max(back,front);kb=back/L;kf=front/L;
+  for(const e of [card,shadow]){e.style.width=L*r+'px';e.style.height=L+'px';e.style.margin=`${-L/2}px 0 0 ${-L*r/2}px`}
+  $('back').querySelector('img').style.width=L+'px';draw();
+}
+function label(){$('flip').textContent=Math.round(goal/180)%2?'表に戻す':'裏返す'}
+function tick(now){
+  const dt=Math.min(.032,(now-last)/1000||.016);last=now;
+  vy+=((goal-ry)*46-vy*11)*dt;vx+=((0-rx)*46-vx*11)*dt;ry+=vy*dt;rx+=vx*dt;
+  if(Math.abs(goal-ry)<.05&&Math.abs(rx)<.05&&Math.abs(vy)<.5&&Math.abs(vx)<.5){ry=goal;rx=vx=vy=0;raf=0;draw();return}
+  draw();raf=requestAnimationFrame(tick);
+}
+function settle(){label();cancelAnimationFrame(raf);if(calm.matches){ry=goal;rx=vx=vy=0;raf=0;draw();return}last=performance.now();raf=requestAnimationFrame(tick)}
+function flip(d=1){goal=(Math.round(goal/180)+d)*180;settle()}
+stage.addEventListener('pointerdown',e=>{
+  if(held||e.button)return;
+  stage.setPointerCapture(e.pointerId);cancelAnimationFrame(raf);raf=0;vx=vy=0;
+  held={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:e.timeStamp,moved:false};stage.classList.add('drag');
+});
+stage.addEventListener('pointermove',e=>{
+  if(!held||e.pointerId!==held.id)return;
+  if(!held.moved&&Math.hypot(e.clientX-held.sx,e.clientY-held.sy)<6)return;
+  held.moved=true;
+  const dx=(e.clientX-held.x)*.45,dy=(e.clientY-held.y)*.35,dt=Math.max(8,e.timeStamp-held.t)/1000;
+  ry+=dx;rx=Math.max(-65,Math.min(65,rx-dy));vy=vy*.6+dx/dt*.4;
+  held.x=e.clientX;held.y=e.clientY;held.t=e.timeStamp;draw();
+});
+function up(e){
+  if(!held||e.pointerId!==held.id)return;
+  const h=held;held=null;stage.classList.remove('drag');
+  if(!h.moved){if(e.type==='pointerup')flip();else settle();return}
+  if(e.timeStamp-h.t>90)vy=0;
+  vy=Math.max(-900,Math.min(900,vy));goal=Math.round((ry+vy*.22)/180)*180;settle();
+}
+stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
+$('flip').addEventListener('click',()=>flip());
+let z=1;const pic=$('pane').querySelector('img');
+function fit(){const p=$('pane');pic.style.width=Math.max(p.clientWidth,Math.min(1000,p.clientWidth*2.2))*z+'px'}
+function zoomBy(f){const p=$('pane'),a=(p.scrollLeft+p.clientWidth/2)/p.scrollWidth,b=(p.scrollTop+p.clientHeight/2)/p.scrollHeight;z=Math.max(.4,Math.min(3,z*f));fit();p.scrollLeft=a*p.scrollWidth-p.clientWidth/2;p.scrollTop=b*p.scrollHeight-p.clientHeight/2}
+const rest=[document.querySelector('header'),stage,document.querySelector('footer')];
+function shut(){rest.forEach(e=>e.inert=false);$('big').classList.remove('on');$('zoom').focus()}
+$('zoom').addEventListener('click',()=>{rest.forEach(e=>e.inert=true);$('big').classList.add('on');z=1;fit();$('close').focus()});
+$('plus').addEventListener('click',()=>zoomBy(1.3));$('minus').addEventListener('click',()=>zoomBy(1/1.3));
+$('close').addEventListener('click',shut);
+// 答えの判定。ソースから答えが読めないよう、照合用の値だけを置く
+const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of 'nenga:'+s){const k=c.codePointAt(0);a=Math.imul(a^k,2654435761);b=Math.imul(b^k,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36)};
+const keys={"ww1fx6c7tm":[0,1592875698],"1ghnho0rsud":[0,1938659170],"1mz1ttstst3":[0,2622395543],"1d3k7exxbtx":[0,1386969573],"1tx8swp25my":[0,3486379301],"28s9o0ohko8":[1,4188174155],"28tv35j1c0b":[1,4230202796],"sldwucwf6k":[1,1932645306],"ksu4v1wonw":[1,3989669147],"23l80bk75f3":[1,2639134583]};
+// 案内文は、正しい答えを入れたときだけ読める形にしてある
+const notes=["ovgwYbYI2pU1e5VYt7puoWFgQWgv5DUIrYMPg4kaPR6y4FC8j2ehq+rZoHeEZyQLmhQKmecweeFP0aN9M/YhkLrVDGlVrUWvCMWIaud2vIL1lqdZlqZ7+8/eIvxGFvmZbCH3flBhjNQR02/ATw==", "AOuZVmuchIfwGp/4X0ulB1Yg2GinOvcrerFyK92IB02a5fStgKWX8r9LBsZhyBcjWuKALaiipwYCWpa0rUjq1E3XWxQ5py9h+ztnKaccGYzrveFWXZOKWd3eQTJNST8nej5ClZZQmUIJNsRdqqcAsR97nw=="];
+const unlock=(k,b)=>new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).map(v=>{k=k+0x6D2B79F5|0;let t=Math.imul(k^k>>>15,1|k);t=t+Math.imul(t^t>>>7,61|t)^t;return v^((t^t>>>14)&255)}));
+const words=[['本年は','大変','お世話に','なりました'],['新年も','よろしく','お願い','いたします']];
+const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s「」『』()。、.,!?・]/g,'');
+// 正解のあと：表へ回し、筆順どおりに書き、2つそろったら絵を出す
+const NS='http://www.w3.org/2000/svg',done=[false,false];let hitNow=0,queue=Promise.resolve();
+const wait=ms=>new Promise(r=>setTimeout(r,ms)),make=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const n in a)e.setAttribute(n,a[n]);p.append(e);return e};
+async function toFront(){
+  const n=Math.round(goal/180);if(n%2){goal=(n+1)*180;settle()}
+  while(raf||held)await wait(60);
+}
+function stroke(e,ms){return new Promise(ok=>{
+  const len=e.getTotalLength()+1,t0=performance.now();e.style.strokeDasharray=len+' '+(len+40);
+  const f=t=>{const u=Math.min(1,Math.max(0,(t-t0)/ms));e.style.strokeDashoffset=len*(1-u*(2-u));u<1?requestAnimationFrame(f):ok()};
+  e.style.strokeDashoffset=len;e.style.visibility='visible';requestAnimationFrame(f)})}
+// 書いている1文字だけを小さな別の図で動かし、書き終えたら本体に移す
+async function write(k){
+  const pen=$('pen');
+  for(const [n,c] of MOJI[k].entries()){
+    if(!calm.matches){
+      const x=[528,374][k],y=214+n*75.5;
+      pen.setAttribute('viewBox',`${x} ${y} 100 100`);pen.style.left=x/10+'%';pen.style.top=y/14.8+'%';
+      const m=make('mask',{id:'fude',maskUnits:'userSpaceOnUse',x,y,width:100,height:100},pen);
+      make('path',{d:c.d,mask:'url(#fude)',fill:'#1a1a1a'},pen);
+      for(const s of c.s){
+        const e=make('path',{d:s,fill:'none',stroke:'#fff','stroke-width':17,'stroke-linecap':'round','stroke-linejoin':'round'},m);e.style.visibility='hidden';
+        await stroke(e,28+e.getTotalLength()*.9);
+      }
+    }
+    make('path',{d:c.d},$('words'));pen.replaceChildren();if(!calm.matches)await wait(25);
+  }
+}
+function show(k){
+  if(done[k]){queue=queue.then(toFront);return}
+  done[k]=true;
+  queue=queue.then(async()=>{
+    await toFront();await wait(250);await write(k);
+    const all=done[0]&&done[1]&&$('words').children.length===MOJI[0].length+MOJI[1].length;
+    $('omote').setAttribute('aria-label','年賀はがきの表面。中央に縦書きで「'+[0,1].filter(i=>done[i]).map(i=>words[i].join('')).join('。')+'。」'+(all?'、左右に7つの絵':''));
+    if(!all)return;
+    await wait(350);for(const e of document.querySelectorAll('.seal')){e.classList.add('on');await wait(calm.matches?0:170)}
+  });
+}
+// クラッカー：左右の下から2回ずつ鳴らし、紙吹雪と紙テープを飛ばす
+let party=0;
+function cracker(k){
+  cancelAnimationFrame(party);const cv=$('pop'),g=cv.getContext('2d'),W=innerWidth,H=innerHeight,q=Math.min(2,devicePixelRatio||1);
+  cv.width=W*q;cv.height=H*q;if(calm.matches)return;
+  const colors=[['#ffd98a','#8fa8ff','#ffffff','#f08ac0','#7fd6e8'],['#e2311d','#ffb31a','#ffffff','#3f9a4d','#ff8fa3']][k];
+  const S=Math.max(64,Math.min(120,W*.17)),G=H*.95,rnd=(a,b)=>a+Math.random()*(b-a),bits=[],shots=[.12,.75];let fired=0,t0=0,was=0;
+  const guns=[{x:S*.42,y:H-S*.35,a:-Math.PI/2+Math.atan2(W*.5,H)*.8},{x:W-S*.42,y:H-S*.35,a:-Math.PI/2-Math.atan2(W*.5,H)*.8}];
+  const fire=n=>guns.forEach(u=>{
+    const mx=u.x+Math.cos(u.a)*S*.8,my=u.y+Math.sin(u.a)*S*.8,V=Math.sqrt(2*G*H)*1.12;
+    for(let i=0;i<(W<600?46:75);i++){const a=u.a+rnd(-.42,.42),v=V*rnd(.45,1.05);bits.push({x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:rnd(6,11),h:rnd(8,15),r:rnd(0,6),vr:rnd(-7,7),f:rnd(0,6),vf:rnd(5,12),c:colors[i%5],round:i%6===0})}
+    for(let i=0;i<5;i++){const a=u.a+(i-2)*.17+rnd(-.05,.05),v=V*rnd(.75,1);bits.push({x:mx,y:my,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:colors[(i+n)%5],tail:[[mx,my]],f:rnd(0,6)})}
+  });
+  const gun=(u,t)=>{
+    const last=shots.filter(x=>x<=t).pop(),e=last===undefined?1:t-last,kick=e<.3?Math.sin(e/.3*Math.PI)*S*.16:0,into=Math.min(1,t/.12),out=Math.max(0,(t-1.7)/.35);
+    if(out>=1)return;
+    g.save();g.translate(u.x,u.y+S*1.6*(1-into+out*out));g.rotate(u.a);g.translate(-kick,0);
+    g.fillStyle=k?'#e2311d':'#3f55c8';g.beginPath();g.moveTo(-S*.42,0);g.lineTo(S*.72,-S*.33);g.lineTo(S*.72,S*.33);g.fill();
+    g.save();g.clip();g.fillStyle=k?'#fff6dd':'#ffd98a';for(let i=0;i<4;i++){g.beginPath();g.moveTo(-S*.3+i*S*.3,-S);g.lineTo(-S*.18+i*S*.3,-S);g.lineTo(S*.04+i*S*.3,S);g.lineTo(-S*.08+i*S*.3,S);g.fill()}g.restore();
+    g.fillStyle='#ffc93c';g.beginPath();g.ellipse(S*.72,0,S*.09,S*.35,0,0,7);g.fill();
+    g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(-S*.42,0);g.quadraticCurveTo(-S*.6,S*.1,-S*.72,-S*.04);g.stroke();
+    if(e<.16){g.fillStyle='#fff3b0';g.beginPath();for(let i=0;i<14;i++){const a=i/14*Math.PI*2,d=S*(i%2?.22:.62)*(1-e*3);g.lineTo(S*.95+Math.cos(a)*d,Math.sin(a)*d)}g.fill()}
+    g.restore();
+  };
+  const step=now=>{
+    if(!t0)t0=was=now;const t=(now-t0)/1000,dt=Math.min(.033,(now-was)/1000);was=now;
+    if(fired<shots.length&&t>=shots[fired])fire(fired++);
+    g.setTransform(q,0,0,q,0,0);g.clearRect(0,0,W,H);
+    for(let i=bits.length;i--;){
+      const b=bits[i],d=b.tail?.985:.972;b.vx*=Math.pow(d,dt*60);b.vy=b.vy*Math.pow(d,dt*60)+G*dt*(b.tail?.8:.62);b.x+=b.vx*dt;b.y+=b.vy*dt;b.f+=(b.vf||8)*dt;
+      if(b.y>H+60&&b.vy>0&&(!b.tail||b.tail[0][1]>H)){bits.splice(i,1);continue}
+      if(b.tail){
+        b.tail.push([b.x,b.y]);if(b.tail.length>26)b.tail.shift();
+        g.strokeStyle=b.c;g.lineWidth=5;g.lineCap=g.lineJoin='round';g.beginPath();
+        b.tail.forEach((p,j)=>{const m=Math.sin(j*.75+b.f)*7*(1-j/30);g.lineTo(p[0]+m,p[1]+m*.6)});g.stroke();
+      }else{
+        b.r+=b.vr*dt;g.save();g.translate(b.x+Math.sin(b.f*.5)*6,b.y);g.rotate(b.r);g.scale(1,Math.cos(b.f));g.fillStyle=b.c;
+        if(b.round){g.beginPath();g.arc(0,0,b.w*.6,0,7);g.fill()}else g.fillRect(-b.w/2,-b.h/2,b.w,b.h);g.restore();
+      }
+    }
+    guns.forEach(u=>gun(u,t));
+    if((bits.length||t<2.1)&&t<9&&$('win').classList.contains('on'))party=requestAnimationFrame(step);else g.clearRect(0,0,W,H);
+  };
+  party=requestAnimationFrame(step);
+}
+function bye(){$('win').classList.remove('on');rest.forEach(e=>e.inert=false);$('flip').focus({preventScroll:true});show(hitNow)}
+$('ok').addEventListener('click',bye);
+$('answer').addEventListener('input',()=>$('note').textContent='');
+$('quiz').addEventListener('submit',e=>{
+  e.preventDefault();if(e.isComposing)return;
+  const a=clean($('answer').value),hit=keys[hash(a)],k=hit?.[0];
+  if(!a){$('note').textContent='答えを入力してください';$('answer').focus();return}
+  if(k===undefined){$('note').textContent='';requestAnimationFrame(()=>$('note').textContent='残念！もう一度考えてみてください');return}
+  $('note').textContent='';$('next').replaceChildren(...unlock(hit[1]^parseInt(hash('k:'+a),36)>>>0,notes[k]).split('|').map(t=>{const e=document.createElement(t[0]==='*'?'strong':'span');e.textContent=t.replace('*','');return e}));
+  $('win').className='on '+['y26','y27'][k];
+  hitNow=k;$('answer').blur();rest.forEach(e=>e.inert=true);$('ok').focus();cracker(k);
+});
+addEventListener('keydown',e=>{
+  if($('win').classList.contains('on')){if(e.key==='Escape')bye();return}
+  if(e.target.id==='answer')return;
+  if($('big').classList.contains('on')){if(e.key==='Escape')shut();return}
+  if(e.key==='ArrowRight')flip(1);else if(e.key==='ArrowLeft')flip(-1);
+});
+const watch=new ResizeObserver(()=>{size();if($('big').classList.contains('on'))fit()});watch.observe(stage);
+size();settle();
+}
+</script>
+</body>
+</html>
